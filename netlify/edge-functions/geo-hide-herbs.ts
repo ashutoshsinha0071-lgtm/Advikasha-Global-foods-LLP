@@ -1,9 +1,13 @@
-// advikasha.com: hide the Dried Herbs & Flowers range (and the Advikasha
-// Rituals herbal page, which shows the same herbs) for visitors from India.
+// advikasha.com: hide the Dried Herbs & Flowers range, herbal tea blends (and
+// the Advikasha Rituals herbal page, which shows the same herbs) and the
+// herbal custom-blend banner for visitors from India.
 // Everyone else gets the site unchanged. Self-contained, no dependencies.
 import type { Config, Context } from "@netlify/edge-functions";
 
 const HIDDEN_COUNTRIES = new Set(["IN"]);
+
+// Rotating-banner slides (matched by data-title) not shown in India.
+const HIDDEN_SLIDES = new Set(["Develop a blend around your brief"]);
 const HERB_ITEMS = "(?:6[4-9]|7[0-5])";
 
 // Whole pages not available in India -> where the visitor is sent instead.
@@ -43,6 +47,12 @@ const TEXT_REPLACEMENTS: Array<[string, string]> = [
   ["Dry fruits, makhana, spices, herbs and seeds for", "Dry fruits, makhana, spices and seeds for"],
   ["Dry fruits, spices, herbs and seeds for", "Dry fruits, spices and seeds for"],
   ["makhana, psyllium husk, dried herbs and private-label", "makhana, psyllium husk and private-label"],
+  // Herbal tea blends
+  ["dry fruits, makhana, spices, herbal tea, stuffed dates and gummies", "dry fruits, makhana, spices, stuffed dates and gummies"],
+  ["Masala blends, flavoured makhana, roasted chana and herbal tea blends can be", "Masala blends, flavoured makhana and roasted chana can be"],
+  ["Dry fruits, makhana, sattu, spices, herbal tea and gummies packed", "Dry fruits, makhana, sattu, spices and gummies packed"],
+  ["masala blends, flavoured makhana, roasted chana and herbal tea blends, can be", "masala blends, flavoured makhana and roasted chana, can be"],
+  ["Discover stuffed dates, herbal ingredients and familiar pantry staples.", "Discover stuffed dates and familiar pantry staples."],
 ];
 
 const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
@@ -54,6 +64,8 @@ function attr(attrs: string, name: string): string | null {
 }
 
 function hideByAttrs(tag: string, attrs: string, html: string, end: number): boolean {
+  if (tag === "div" && /(?:^|\s)ab-slide(?:\s|$)/.test(attr(attrs, "class") ?? "") &&
+      HIDDEN_SLIDES.has(attr(attrs, "data-title") ?? "")) return true;
   if (attr(attrs, "data-cat") === "herbs-flowers") return true;
   if (attr(attrs, "data-fcat") === "herbs-flowers") return true;
   const id = attr(attrs, "id");
@@ -126,8 +138,34 @@ export function stripHerbs(html: string): string {
   return out + html.slice(pos);
 }
 
+/** After slides are removed, keep slide labels, dots and the counter in step. */
+export function renumberRotators(html: string): string {
+  const re = /<section class="ab-rotator"/g;
+  let out = "";
+  let pos = 0;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(html))) {
+    const end = findElementEnd(html, m.index, "section");
+    let block = html.slice(m.index, end);
+    const total = (block.match(/class="ab-slide"/g) ?? []).length;
+    let i = 0;
+    block = block.replace(/aria-roledescription="slide" aria-label="\d+ of \d+"/g,
+      () => `aria-roledescription="slide" aria-label="${++i} of ${total}"`);
+    let d = 0;
+    block = block.replace(/<button class="ab-dot"[^>]*>.*?<\/button>/g,
+      (dot) => (++d > total ? "" : dot));
+    const pad = (n: number) => String(n).padStart(2, "0");
+    block = block.replace(/(<span class="ab-count"[^>]*>)\d+ \/ \d+/,
+      (_s, open) => `${open}01 / ${pad(total)}`);
+    out += html.slice(pos, m.index) + block;
+    pos = end;
+    re.lastIndex = end;
+  }
+  return out + html.slice(pos);
+}
+
 export function filterHtml(html: string): string {
-  let out = stripHerbs(html);
+  let out = renumberRotators(stripHerbs(html));
   for (const [from, to] of TEXT_REPLACEMENTS) out = out.split(from).join(to);
   // Home page category grid has 3 cards instead of 4 once herbs are removed.
   const css = "@media (min-width:1021px){.sl-cat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}";

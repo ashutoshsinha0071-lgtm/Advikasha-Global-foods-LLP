@@ -15,6 +15,7 @@ const BLOCKED_PAGES: Array<[RegExp, string]> = [
   [/^\/products\/herbs-flowers(?:\.html)?\/?$/i, "/products"],
   [new RegExp(`^/blog/item-${HERB_ITEMS}-[^/]+?(?:\\.html)?/?$`, "i"), "/blog"],
   [/^\/rituals(?:\.html)?\/?$/i, "/products"],
+  [/^\/markets\/usa\/herbal-tea-ingredients(?:\.html)?\/?$/i, "/markets/usa"],
 ];
 
 // Links that point into the hidden range. The nearest <li>/<tr> around such a
@@ -25,6 +26,7 @@ const HIDDEN_HREF = new RegExp(
     `|/products(?:\\.html)?#item-${HERB_ITEMS}` +
     `|/blog/item-${HERB_ITEMS}-[^/]*` +
     "|/rituals(?:\\.html)?(?:[?#].*)?" +
+    "|/markets/usa/herbal-tea-ingredients(?:\\.html)?" +
     "|#b-herbs-flowers)$",
 );
 
@@ -173,7 +175,7 @@ export function filterHtml(html: string): string {
 }
 
 const HIDDEN_SEARCH_URL = new RegExp(
-  `^(?:/products(?:/herbs-flowers.*|#herbs-flowers|#item-${HERB_ITEMS})|/blog/item-${HERB_ITEMS}-.*|/rituals.*)$`,
+  `^(?:/products(?:/herbs-flowers.*|#herbs-flowers|#item-${HERB_ITEMS})|/blog/item-${HERB_ITEMS}-.*|/rituals.*|/markets/usa/herbal-tea-ingredients.*)$`,
 );
 
 export function filterSearch(json: string): string {

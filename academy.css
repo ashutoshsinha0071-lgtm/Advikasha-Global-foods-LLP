@@ -28,7 +28,7 @@
 @media (max-width:900px){.ac-hero-grid{grid-template-columns:1fr}}
 
 /* sections */
-.ac-sec{scroll-margin-top:140px}
+.ac-sec{scroll-margin-top:8px}
 .ac-head{max-width:44rem;margin-bottom:clamp(28px,3.5vw,44px)}
 .ac-head h2{margin:12px 0 10px}
 

@@ -21,8 +21,12 @@
 .ac-hero h1{color:#fff;font-size:clamp(2.25rem,1.5rem + 2.8vw,3.75rem);margin:16px 0 20px;max-width:17ch}
 .ac-lead{font-size:1.125rem;line-height:1.65;color:rgba(255,255,255,.82);max-width:36rem}
 .ac-hero-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.ac-hero-list li{display:flex;gap:14px;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:16px 18px}
-.ac-hero-list li>span{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(215,183,119,.16);color:var(--sl-gold)}
+.ac-hero-list a{display:flex;gap:14px;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:16px 46px 16px 18px;text-decoration:none;color:inherit;position:relative;transition:background .2s,border-color .2s,transform .2s}
+.ac-hero-list a::after{content:"\2192";position:absolute;right:18px;top:50%;transform:translateY(-50%);color:var(--sl-gold);font-size:1.125rem;transition:right .2s}
+.ac-hero-list a:hover{background:rgba(255,255,255,.12);border-color:rgba(215,183,119,.6)}
+.ac-hero-list a:hover::after{right:14px}
+.ac-hero-list a:focus-visible{outline:2px solid var(--sl-gold);outline-offset:3px}
+.ac-hero-list a>span{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(215,183,119,.16);color:var(--sl-gold)}
 .ac-hero-list strong{display:block;font:400 1.0625rem/1.3 var(--font-head);color:#fff}
 .ac-hero-list p{font-size:.875rem;color:rgba(255,255,255,.7)}
 @media (max-width:900px){.ac-hero-grid{grid-template-columns:1fr}}

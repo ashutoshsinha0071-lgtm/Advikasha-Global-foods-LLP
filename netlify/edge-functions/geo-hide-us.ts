@@ -17,14 +17,14 @@ const HIDDEN_HREF = /^(?:\/blog\/item-1-almonds(?:\.html)?\/?|\/products(?:\.htm
 
 // Product counts shown in copy, one fewer once almonds are hidden.
 const TEXT_REPLACEMENTS: Array<[string, string]> = [
-  ["All 83 products →", "All 82 products →"],
-  ["See all 83 products", "See all 82 products"],
-  ["Explore 83 trade products", "Explore 82 trade products"],
-  ["one for each of the 83 products in our catalogue", "one for each of the 82 products in our catalogue"],
-  ["All 83 buyer's guides →", "All 82 buyer's guides →"],
-  ["<span>All ingredients</span><em>116</em>", "<span>All ingredients</span><em>115</em>"],
-  ["83 products in all", "82 products in all"],
-  [": 83 Products", ": 82 Products"],
+  ["All 71 products →", "All 70 products →"],
+  ["See all 71 products", "See all 70 products"],
+  ["Explore 71 trade products", "Explore 70 trade products"],
+  ["one for each of the 71 products in our catalogue", "one for each of the 70 products in our catalogue"],
+  ["All 71 buyer's guides →", "All 70 buyer's guides →"],
+  ["<span>All ingredients</span><em>104</em>", "<span>All ingredients</span><em>103</em>"],
+  ["71 products in all", "70 products in all"],
+  [": 71 Products", ": 70 Products"],
 ];
 
 const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);

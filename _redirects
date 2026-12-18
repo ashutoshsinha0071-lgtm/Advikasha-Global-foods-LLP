@@ -1,3 +1,35 @@
+# Herbs, herbal tea and Rituals removed from the site (Dec 2026)
+/rituals /products 301
+/rituals.html /products 301
+/products/herbs-flowers /products 301
+/products/herbs-flowers.html /products 301
+/markets/usa/herbal-tea-ingredients /markets/usa 301
+/markets/usa/herbal-tea-ingredients.html /markets/usa 301
+/blog/item-64-oregano-flakes /blog 301
+/blog/item-64-oregano-flakes.html /blog 301
+/blog/item-65-basil-leaves-sweet-basil /blog 301
+/blog/item-65-basil-leaves-sweet-basil.html /blog 301
+/blog/item-66-parsley-leaves /blog 301
+/blog/item-66-parsley-leaves.html /blog 301
+/blog/item-67-dried-mint-leaves-pudina /blog 301
+/blog/item-67-dried-mint-leaves-pudina.html /blog 301
+/blog/item-68-tulsi-leaves-holy-basil /blog 301
+/blog/item-68-tulsi-leaves-holy-basil.html /blog 301
+/blog/item-69-lemongrass-cut /blog 301
+/blog/item-69-lemongrass-cut.html /blog 301
+/blog/item-70-moringa-leaves-dried /blog 301
+/blog/item-70-moringa-leaves-dried.html /blog 301
+/blog/item-71-moringa-leaf-powder /blog 301
+/blog/item-71-moringa-leaf-powder.html /blog 301
+/blog/item-72-chamomile-flowers /blog 301
+/blog/item-72-chamomile-flowers.html /blog 301
+/blog/item-73-hibiscus-flowers-roselle /blog 301
+/blog/item-73-hibiscus-flowers-roselle.html /blog 301
+/blog/item-74-rose-petals-dried /blog 301
+/blog/item-74-rose-petals-dried.html /blog 301
+/blog/item-75-butterfly-pea-flowers /blog 301
+/blog/item-75-butterfly-pea-flowers.html /blog 301
+
 /request-quote /contact#quote 301
 /home / 301
 /catalogue /downloads/Advikasha-Product-Catalogue-Nov-2026.pdf 302
@@ -23,12 +55,12 @@
 /insights/item-44-cumin-seeds-jeera/* /blog/item-44-cumin-seeds-jeera 301
 /insights/item-51-turmeric-powder-haldi /blog/item-51-turmeric-powder-haldi 301
 /insights/item-51-turmeric-powder-haldi/* /blog/item-51-turmeric-powder-haldi 301
-/insights/item-71-moringa-leaf-powder /blog/item-71-moringa-leaf-powder 301
-/insights/item-71-moringa-leaf-powder/* /blog/item-71-moringa-leaf-powder 301
-/insights/item-72-chamomile-flowers /blog/item-72-chamomile-flowers 301
-/insights/item-72-chamomile-flowers/* /blog/item-72-chamomile-flowers 301
-/insights/item-73-hibiscus-flowers-roselle /blog/item-73-hibiscus-flowers-roselle 301
-/insights/item-73-hibiscus-flowers-roselle/* /blog/item-73-hibiscus-flowers-roselle 301
+/insights/item-71-moringa-leaf-powder /blog 301
+/insights/item-71-moringa-leaf-powder/* /blog 301
+/insights/item-72-chamomile-flowers /blog 301
+/insights/item-72-chamomile-flowers/* /blog 301
+/insights/item-73-hibiscus-flowers-roselle /blog 301
+/insights/item-73-hibiscus-flowers-roselle/* /blog 301
 /insights/* /blog 301
 
 # Old category filter URLs -> category pages
@@ -40,7 +72,7 @@
 /products cat=whole-spices /products/whole-spices 301!
 /products cat=spice-powders /products/spice-powders 301!
 /products cat=dehydrated-vegetables /products/dehydrated-vegetables 301!
-/products cat=herbs-flowers /products/herbs-flowers 301!
+/products cat=herbs-flowers /products 301!
 /products cat=seeds-grains /products/seeds-grains 301!
 /products cat=gummies /products/gummies 301!
 /products cat=stuffed-dates /stuffed-dates 301!

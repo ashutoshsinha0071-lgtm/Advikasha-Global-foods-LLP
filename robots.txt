@@ -1,3 +1,7 @@
 User-agent: *
 Allow: /
+# Pre-filled enquiry and sample forms are copies of the main form pages
+Disallow: /contact?product=
+Disallow: /buy-samples?product=
+
 Sitemap: https://advikasha.com/sitemap.xml

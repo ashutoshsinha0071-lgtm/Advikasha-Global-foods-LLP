@@ -125,6 +125,7 @@
     var secs=[].slice.call(document.querySelectorAll('.pcat')),none=document.getElementById('qnone'),qn=document.getElementById('qcount');
     var side=[].slice.call(document.querySelectorAll('[data-fcat]'));
     secs.forEach(function(s){s.querySelectorAll('.items>li,.glist>li').forEach(function(li){li._t=norm(li.textContent+' '+(li.id||'').replace('item-','item '))})});
+    var home=qc.value; /* category pages start on their own category: keep their URL clean */
     function run(){
       var raw=q.value.trim(),t=norm(raw).split(/\s+/).filter(Boolean),c=qc.value,shown=0,active=t.length||c;
       /* a bare number finds that item number */
@@ -143,7 +144,7 @@
       if(qn)qn.textContent=active?(shown+' matching '+(shown===1?'product':'products')):'';
       side.forEach(function(a){var on=(a.dataset.fcat||'')===c;a.setAttribute('aria-pressed',on);a.classList.toggle('is-active',on)});
       var u=new URL(location.href);
-      if(c)u.searchParams.set('cat',c);else u.searchParams.delete('cat');
+      if(c&&c!==home)u.searchParams.set('cat',c);else u.searchParams.delete('cat');
       if(raw)u.searchParams.set('q',raw);else u.searchParams.delete('q');
       history.replaceState(null,'',u);
     }

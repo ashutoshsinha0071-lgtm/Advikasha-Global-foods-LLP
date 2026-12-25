@@ -1,0 +1,15 @@
+{"families":[
+ {"id":"trends","name":"Market trends","status":"live","published":"2026-12-25"},
+ {"id":"makhana","name":"Makhana (items 12-20)","status":"live","published":"2026-12-25"},
+ {"id":"dry-fruits","name":"Dry fruits and nuts (items 1-11)","status":"next","product_page":"products/dry-fruits-nuts.html"},
+ {"id":"stuffed-dates","name":"Stuffed dates, private label (D1-D5)","status":"waiting","product_page":"stuffed-dates.html"},
+ {"id":"spice-powders","name":"Spice powders and masala (items 51-59)","status":"waiting","product_page":"products/spice-powders.html"},
+ {"id":"sattu-chana","name":"Sattu and roasted chana (items 21-27)","status":"waiting","product_page":"products/sattu-chana.html"},
+ {"id":"isabgol","name":"Isabgol, psyllium (items 28-31)","status":"waiting","product_page":"products/isabgol.html"},
+ {"id":"whole-spices","name":"Whole spices (items 36-50)","status":"waiting","product_page":"products/whole-spices.html"},
+ {"id":"seeds-grains","name":"Seeds and grains (items 76-83)","status":"waiting","product_page":"products/seeds-grains.html"},
+ {"id":"sweeteners","name":"Jaggery and date sweeteners (items 32-35)","status":"waiting","product_page":"products/sweeteners.html"},
+ {"id":"dehydrated","name":"Dehydrated vegetables (items 60-63)","status":"waiting","product_page":"products/dehydrated-vegetables.html"},
+ {"id":"gummies","name":"Gummies, private label","status":"waiting","product_page":"products/gummies.html"},
+ {"id":"coffee","name":"Advikasha Coffee","status":"waiting","product_page":"coffee.html"}
+]}

@@ -130,3 +130,14 @@
 #sessions{scroll-margin-top:130px}
 @media (max-width:900px){.ac-lp-grid,.ac-fit,.ac-ses{grid-template-columns:1fr}.ac-jump{display:inline-flex;margin-top:22px}}
 @media (max-width:640px){.ac-form,.ac-cover-list{grid-template-columns:1fr}}
+
+.ac-fees{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:56rem}
+.ac-fees>div{display:flex;flex-direction:column;background:#fff;border:1px solid var(--sl-line);border-radius:16px;padding:26px}
+.ac-fees .ac-fee-main{border:2px solid var(--sl-sapphire)}
+.ac-fees h3{margin:0 0 12px;font-size:1.375rem;color:var(--sl-sapphire)}
+.ac-fee{margin:0;font:400 1.625rem/1.35 var(--font-head);color:var(--sl-sapphire)}
+.ac-fee span{font:500 .9375rem/1 var(--font-ui);color:var(--sl-text)}
+.ac-fees .ac-incl{margin:18px 0 22px}
+.ac-fees .btn{margin-top:auto}
+#fees{scroll-margin-top:130px}
+@media (max-width:640px){.ac-fees{grid-template-columns:1fr}}

@@ -149,25 +149,28 @@
 <button class="btn btn-primary" type="submit">Place sample order</button>
 </form>
 <div class="smp-done" hidden tabindex="-1">
-<p class="eyebrow">Order received</p>
-<h2>Thank you. Your sample order is in.</h2>
+<p class="eyebrow smp-done-tag">Order received</p>
+<h2 class="smp-done-h">Thank you. Your sample order is in.</h2>
 <p>Order reference: <strong class="smp-ref"></strong></p>
+<p class="smp-pid" hidden>Payment ID: <strong></strong></p>
 <p class="smp-done-sum"></p>
-<p>Our team will send the payment details to your email or WhatsApp. Samples are dispatched within 3–5 working days after payment is received.</p>
+<p class="smp-done-next">Our team will send the payment details to your email or WhatsApp. Samples are dispatched within 3–5 working days after payment is received.</p>
 <p><a class="btn btn-primary smp-wa" target="_blank" rel="noopener" href="https://wa.me/917291940154">Send this order on WhatsApp</a></p>
 </div>
 </div></section>
+<script src="https://checkout.razorpay.com/v1/checkout.js" async></script>
 <script>
 (function(){
   var PRICE={India:650,Export:6750};
-  /* When Razorpay is live, paste the Payment Page links here; buyers are sent there after the order is recorded. */
-  var PAY_LINK={India:'',Export:''};
+  /* Razorpay: the order is recorded first, then paid in the checkout window. If online payment is off, the team sends payment details instead. */
+  var saved=null, busy=false; /* last recorded order, so a retry never records or charges it twice */
   var f=document.querySelector('.smp-form'); if(!f) return;
   var boxes=[].slice.call(f.querySelectorAll('input[data-p]'));
   var fmt=function(n){return '₹'+n.toLocaleString('en-IN');};
   function region(){var r=f.querySelector('input[name="delivery"]:checked');return r?r.value:'India';}
   function chosen(){return boxes.filter(function(b){return b.checked;}).map(function(b){return b.getAttribute('data-p');});}
   function update(){
+    if(!busy) f.querySelector('button[type="submit"]').textContent='Place sample order';
     var n=chosen().length,u=PRICE[region()];
     f.querySelector('.smp-n').textContent=n; f.querySelector('.smp-u').textContent=fmt(u); f.querySelector('.smp-t').textContent=fmt(n*u);
     [].forEach.call(f.querySelectorAll('.smp-cat'),function(d){var k=d.querySelectorAll('input[data-p]:checked').length;d.querySelector('.smp-cc').textContent=k?'('+k+' selected)':'';});
@@ -187,30 +190,85 @@
     if(qs.get('delivery')==='export'){f.querySelector('input[value="Export"]').checked=true;}
   }catch(e){}
   update();
+  var btn=f.querySelector('button[type="submit"]'), err=f.querySelector('.smp-err');
+  function ready(label){busy=false;btn.disabled=false;btn.textContent=label;}
+  function fail(text,label){err.textContent=text;err.hidden=false;ready(label);err.scrollIntoView({block:'center'});}
+  function post(url,data){return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+    .then(function(r){return r.json().catch(function(){return {};}).then(function(j){j.status=r.status;return j;});});}
+  /* state: 'unpaid' (team sends payment details), 'paid' (signature verified), 'check' (paid, not yet confirmed) */
+  function finish(o,state,pid){
+    var done=document.querySelector('.smp-done'),q=function(c){return done.querySelector(c);};
+    q('.smp-ref').textContent=o.ref;
+    q('.smp-done-sum').textContent=o.list.length+' sample pack(s) of 25 g, delivery '+(o.reg==='India'?'within India':'outside India (DDU)')+'. Total '+fmt(o.tot)+', GST and door delivery included.';
+    if(pid){q('.smp-pid').hidden=false;q('.smp-pid strong').textContent=pid;}
+    if(state==='paid'){
+      q('.smp-done-tag').textContent='Payment received';
+      q('.smp-done-h').textContent='Thank you. Your sample order is paid.';
+      q('.smp-done-next').textContent='Samples are dispatched within 3–5 working days. Please keep the order reference and payment ID.';
+    }else if(state==='check'){
+      q('.smp-done-tag').textContent='Payment being checked';
+      q('.smp-done-h').textContent='We are checking your payment.';
+      q('.smp-done-next').textContent='Please do not pay again. We could not confirm the payment automatically. Send us this order on WhatsApp and our team will check it with the payment ID above.';
+    }
+    var msg='Hello Advikasha, I have placed sample order '+o.ref+'.\nDelivery: '+o.reg+'\nProducts ('+o.list.length+' x 25 g):\n- '+o.list.join('\n- ')+'\nTotal: '+fmt(o.tot)+' incl. GST and door delivery'+(pid?'\nRazorpay payment ID: '+pid:'')+'\nName: '+f.elements['name'].value+', '+f.elements['company'].value;
+    q('.smp-wa').href='https://wa.me/917291940154?text='+encodeURIComponent(msg);
+    f.hidden=true; done.hidden=false; done.focus(); done.scrollIntoView({block:'start'});
+  }
+  function verify(o,res){
+    btn.textContent='Confirming payment…';
+    post('/api/verify-payment',{razorpay_order_id:o.pay.order_id,razorpay_payment_id:res.razorpay_payment_id,razorpay_signature:res.razorpay_signature})
+    .then(function(j){finish(o,j.status===200&&j.verified===true?'paid':'check',res.razorpay_payment_id);})
+    .catch(function(){finish(o,'check',res.razorpay_payment_id);});
+  }
+  function checkout(o){
+    var paid=false,why='';
+    var rz=new window.Razorpay({
+      key:o.pay.key_id, order_id:o.pay.order_id, amount:o.pay.amount, currency:o.pay.currency,
+      name:'Advikasha Global Foods LLP', description:o.list.length+' sample pack(s), order '+o.ref,
+      image:'https://advikasha.com/img/logo-gold.webp',
+      prefill:{name:f.elements['name'].value,email:f.elements['email'].value,contact:f.elements['phone'].value.replace(/[^\d+]/g,'')},
+      notes:{order_ref:o.ref}, theme:{color:'#173D73'},
+      handler:function(res){paid=true;verify(o,res);},
+      modal:{ondismiss:function(){
+        if(paid) return;
+        fail((why?'Payment did not go through: '+why+' ':'Payment was not completed. ')+'Your order '+o.ref+' is saved but not paid. You can try again, or WhatsApp us on +91 72919 40154.','Pay '+fmt(o.tot)+' now');
+      }}
+    });
+    rz.on('payment.failed',function(r){why=(r&&r.error&&r.error.description)||'please try another payment method.';});
+    btn.textContent='Waiting for payment…';
+    rz.open();
+  }
+  function pay(o){
+    if(o.pay){checkout(o);return;}
+    btn.textContent='Opening payment…';
+    post('/api/create-order',{delivery:o.reg,products:o.list,ref:o.ref}).then(function(j){
+      if(j.status===200&&j.order_id&&window.Razorpay){o.pay=j;checkout(o);}
+      else finish(o,'unpaid');
+    }).catch(function(){finish(o,'unpaid');});
+  }
   f.addEventListener('submit',function(e){
-    e.preventDefault(); var err=f.querySelector('.smp-err'); err.hidden=true;
+    e.preventDefault(); if(busy) return; err.hidden=true;
     var list=chosen();
     if(!list.length){err.textContent='Please choose at least one product.';err.hidden=false;return;}
     if(!f.checkValidity()){err.textContent='Please fill in all required fields (*) and accept the policies.';err.hidden=false;f.reportValidity();return;}
     var reg=region(),u=PRICE[reg],tot=list.length*u,d=new Date();
-    var ref='ADV-S-'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
-    f.elements['order-ref'].value=ref; f.elements['products'].value=list.join('\n'); f.elements['pack-count'].value=list.length;
+    f.elements['products'].value=list.join('\n'); f.elements['pack-count'].value=list.length;
     f.elements['price-per-pack'].value=fmt(u)+' incl. GST';
     f.elements['order-total'].value=fmt(tot)+' incl. GST and door delivery'+(reg==='Export'?' (DDU)':'');
-    var fd=new FormData(f); fd.set('form-name','sample-order');
-    var btn=f.querySelector('button[type="submit"]'); btn.disabled=true; btn.textContent='Placing order…';
+    var fd=new FormData(f); fd.set('form-name','sample-order'); fd.delete('order-ref');
+    var same=new URLSearchParams(fd).toString();
+    busy=true; btn.disabled=true;
+    if(saved&&saved.same===same){pay(saved);return;}
+    var ref='ADV-S-'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+    f.elements['order-ref'].value=ref; fd.set('order-ref',ref);
+    btn.textContent='Placing order…';
     fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(fd).toString()})
     .then(function(r){
       if(!r.ok) throw new Error(r.status);
-      if(PAY_LINK[reg]){location.href=PAY_LINK[reg];return;}
-      var done=document.querySelector('.smp-done');
-      done.querySelector('.smp-ref').textContent=ref;
-      done.querySelector('.smp-done-sum').textContent=list.length+' sample pack(s) of 25 g, delivery '+(reg==='India'?'within India':'outside India (DDU)')+'. Total '+fmt(tot)+', GST and door delivery included.';
-      var msg='Hello Advikasha, I have placed sample order '+ref+'.\nDelivery: '+reg+'\nProducts ('+list.length+' x 25 g):\n- '+list.join('\n- ')+'\nTotal: '+fmt(tot)+' incl. GST and door delivery\nName: '+f.elements['name'].value+', '+f.elements['company'].value;
-      done.querySelector('.smp-wa').href='https://wa.me/917291940154?text='+encodeURIComponent(msg);
-      f.hidden=true; done.hidden=false; done.focus(); done.scrollIntoView({block:'start'});
+      saved={same:same,ref:ref,reg:reg,list:list,tot:tot,pay:null};
+      pay(saved);
     })
-    .catch(function(){btn.disabled=false;btn.textContent='Place sample order';err.textContent='Sorry, the order could not be sent. Please try again, or WhatsApp us on +91 72919 40154.';err.hidden=false;});
+    .catch(function(){fail('Sorry, the order could not be sent. Please try again, or WhatsApp us on +91 72919 40154.','Place sample order');});
   });
 })();
 </script>

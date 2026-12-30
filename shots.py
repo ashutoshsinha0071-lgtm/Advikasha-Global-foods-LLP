@@ -19,7 +19,7 @@ async def m():
             for s in ['blog.html']+['blog/'+x for x in S]:
                 await pg.goto(f'http://127.0.0.1:{P}/{s}'); await pg.evaluate("document.querySelectorAll('img[loading=lazy]').forEach(i=>i.loading='eager')"); await pg.wait_for_timeout(700)
                 o=await pg.evaluate("[document.documentElement.scrollWidth-innerWidth,[...document.images].filter(i=>i.complete&&!i.naturalWidth).length]"); print(n,s,'overflow',o[0],'broken',o[1],errs); errs.clear()
-            for s in S[:2]: await pg.goto(f'http://127.0.0.1:{P}/blog/{s}'); await pg.evaluate("document.querySelectorAll('img[loading=lazy]').forEach(i=>i.loading='eager')"); await pg.wait_for_timeout(1500); await pg.screenshot(path=f'{OUT}/page-{n}-{s}.png',full_page=True)
+            for s in S[:2]: await pg.goto(f'http://127.0.0.1:{P}/blog/{s}'); await pg.evaluate("document.querySelectorAll('img[loading=lazy]').forEach(i=>i.loading='eager')"); await pg.wait_for_timeout(1500); await pg.evaluate("Promise.all([...document.images].map(i=>i.decode().catch(()=>0)))"); await pg.screenshot(path=f'{OUT}/page-{n}-{s}.png',full_page=True)
         await b.close()
 asyncio.run(m())
 for k,w,h in (('info',378,472),('cover',378,236)):

@@ -39,3 +39,11 @@ Goal: 10 useful articles for one product family each week, published on https://
 - Do not change the design, the header, other pages or other families' articles.
 - Never paste text or pictures from other websites.
 - If a check fails and cannot be fixed, or facts are too thin for 10 good articles, publish the good ones, say so, and leave the family as `next`.
+
+## Notes from earlier runs
+- 30 Dec 2026, dry fruits: 59 web calls used. Each page an agent opens counts as one call, so plan about 15 searches and 40 pages.
+- USDA PDF tables come out scrambled. The same data (Standard Reference 28) is in the npm package `fda-nutrient-database`, file data/ABBREV.txt.
+- The shell cannot reach advikasha.com, and opening the pages with a web-fetch agent needed a permission that nobody was there to give. The Netlify connector still shows whether the production deploy of the commit is `ready`. Tell Ashutosh if the pages themselves were not opened.
+- build.py renames a hidden comment marker in products/makhana.html. Undo it with `git checkout products/makhana.html` before the commit.
+- Crops named df-*.jpg are dry fruit photos cut from the site's own banners.
+- Do not link to /blog/item-1-almonds inside a paragraph. The page is hidden in the USA and the link is cut out there.
